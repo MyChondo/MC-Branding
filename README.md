@@ -1,5 +1,7 @@
 # Branding
 
+![Branding features: tab icon, login page, winter snow and holiday logos](docs/images/branding-cover.png)
+
 **Your own look for EspoCRM: browser tab icon, login page, winter snow and holiday logos.**
 
 English · [Українська](README.uk.md)
