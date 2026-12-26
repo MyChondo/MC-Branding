@@ -56,10 +56,18 @@ export default class ItemsFieldView extends BaseFieldView {
      * @protected
      */
     loadItems() {
-        this.items = Espo.Utils.cloneDeep(this.model.get(this.name) ?? []);
+        const list = this.model.get(this.name);
+        const defaults = Object.entries(this.createItem());
+
+        // The config file can be edited by hand. The page must open with wrong values too.
+        this.items = (Array.isArray(list) ? list : []).map(item => Object.fromEntries(
+            defaults.map(([key, value]) => [key, typeof item?.[key] === 'string' ? item[key] : value])
+        ));
     }
 
     /**
+     * A new item. It has all keys; a value is a string or null.
+     *
      * @abstract
      * @protected
      * @return {Object}

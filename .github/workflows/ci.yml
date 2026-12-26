@@ -70,7 +70,10 @@ jobs:
 
       - name: Lint PHP (deprecations are errors)
         run: |
-          find src tests php_scripts -name '*.php' -print0 | xargs -0 -n1 php -d error_reporting=-1 -l
+          find src tests php_scripts -name '*.php' -print0 | xargs -0 -n1 php -d error_reporting=-1 -d display_errors=1 -l > "$RUNNER_TEMP/lint.log" 2>&1 \
+            || { cat "$RUNNER_TEMP/lint.log"; exit 1; }
+          cat "$RUNNER_TEMP/lint.log"
+          if grep -E "Deprecated|Warning" "$RUNNER_TEMP/lint.log"; then exit 1; fi
 
       - name: Static analysis
         run: vendor/bin/phpstan analyse --no-progress
@@ -234,7 +237,13 @@ jobs:
           php command.php extension -u --name="Branding"
           php "$GITHUB_WORKSPACE/tests/live/check.php" uninstalled
 
-      - name: EspoCRM log
+      # Errors that the API test makes on purpose are allowed: a wrong method on the state route,
+      # and an upload to the settings by a user who is not an administrator (an error of the core).
+      - name: No errors in the EspoCRM log
         if: always()
         working-directory: ${{ env.ESPO_DIR }}
-        run: cat data/logs/*.log 2>/dev/null | cut -c1-500 || true
+        run: |
+          errors=$(cat data/logs/*.log | grep -E "^\[[^]]+\] (ERROR|CRITICAL|ALERT|EMERGENCY)" \
+            | grep -vF "Access checker is not implemented for 'Settings'. :: POST /Attachment" \
+            | grep -vE "ERROR: 405 Method Not Allowed .*Must be one of: GET" | cut -c1-500 || true)
+          if [ -n "$errors" ]; then echo "$errors"; exit 1; fi

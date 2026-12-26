@@ -39,7 +39,7 @@ class SettingsTest extends TestCase
             ['text' => 'Good', 'url' => 'https://example.com'],
         ], $settings->getLinks());
         $this->assertSame([['start' => '01-01', 'end' => '01-02', 'logoId' => null]], $settings->getHolidays());
-        $this->assertSame([], $settings->getPictureMap());
+        $this->assertSame(['a', 'b'], array_keys($settings->getPictureMap()));
     }
 
     public function testListsOfAWrongType(): void

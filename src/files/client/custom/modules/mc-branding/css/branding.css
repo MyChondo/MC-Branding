@@ -33,7 +33,8 @@
 
 /* Login page */
 
-.branding-is-loading #login .logo-container img.logo {
+.branding-is-loading #login .logo-container img.logo,
+.branding-is-loading #navbar .navbar-logo-container img.logo {
     visibility: hidden;
 }
 

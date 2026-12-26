@@ -84,6 +84,19 @@ $countPictures = fn () => (int) $entityManager
     ->query("SELECT COUNT(*) FROM attachment WHERE field IN ('" . implode("', '", PICTURE_FIELDS) . "')")
     ->fetchColumn();
 
+/** Uploaded pictures and their thumbnails on the disk. */
+$getPictureFiles = function () use ($entityManager): array {
+    $ids = $entityManager
+        ->getPDO()
+        ->query("SELECT id FROM attachment WHERE field IN ('" . implode("', '", PICTURE_FIELDS) . "')")
+        ->fetchAll(PDO::FETCH_COLUMN);
+
+    return array_merge(...array_map(
+        fn (string $id) => [...glob("data/upload/$id*"), ...glob("data/upload/thumbs/$id*")],
+        $ids
+    ));
+};
+
 $save = fn (array $data) => file_put_contents($stateFile . $phase, serialize($data));
 $load = fn (string $phase) => unserialize((string) file_get_contents($stateFile . $phase));
 
@@ -114,7 +127,9 @@ switch ($phase) {
         break;
 
     case 'keep':
-        $save(['settings' => $getSettings(), 'pictures' => $countPictures()]);
+        $check($config->get('brandingSnow') === false, 'snow was turned off, so a reset to the default is visible');
+
+        $save(['settings' => $getSettings(), 'pictures' => $countPictures(), 'files' => $getPictureFiles()]);
 
         break;
 
@@ -127,8 +142,6 @@ switch ($phase) {
         break;
 
     case 'cleanup':
-        $entityManager->getPDO()->exec("UPDATE attachment SET created_at = '2026-01-01 00:00:00'");
-
         $ids = fn () => array_map(
             fn (Attachment $it) => $it->getId(),
             iterator_to_array(
@@ -143,8 +156,14 @@ switch ($phase) {
             ...array_map(fn ($it) => $it->logoId, $config->get('brandingHolidays')),
         ]));
 
+        $cleanup = $container->getByClass(InjectableFactory::class)->create(UnusedPictures::class);
+
         $before = $ids();
-        $container->getByClass(InjectableFactory::class)->create(UnusedPictures::class)->process();
+        $cleanup->process();
+        $check($ids() === $before, 'new uploads are kept');
+
+        $entityManager->getPDO()->exec("UPDATE attachment SET created_at = '2026-01-01 00:00:00'");
+        $cleanup->process();
         $after = $ids();
 
         sort($used);
@@ -166,6 +185,13 @@ switch ($phase) {
         $check($files === [], 'no files are left', $files);
         $check($lost === [], 'no core files are lost', $lost);
         $check($countPictures() === 0, 'no pictures are left', $countPictures());
+
+        $pictures = $load('keep')['files'];
+        $check(
+            count($pictures) > 0 && array_filter($pictures, 'file_exists') === [],
+            'no uploaded files and thumbnails are left',
+            $pictures
+        );
         $check(!str_contains((string) json_encode($metadata->getAll()), 'randing'), 'no metadata are left');
 
         break;

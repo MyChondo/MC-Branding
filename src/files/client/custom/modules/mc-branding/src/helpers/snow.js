@@ -35,10 +35,23 @@ export default class Snow {
         this.density = 1;
         this.slow = {count: 0, sum: 0};
 
-        this.back = this.createCanvas('branding-snow');
-        this.b = this.back.getContext('2d');
-
         this.abort = new AbortController();
+
+        try {
+            this.start();
+        } catch (e) {
+            // No canvas: a privacy tool blocks it or the memory is over.
+            this.destroy();
+
+            throw e;
+        }
+    }
+
+    start() {
+        const {drift} = this;
+
+        this.back = this.createCanvas('branding-snow');
+        this.b = getContext(this.back);
 
         const {signal} = this.abort;
         const passive = {passive: true, signal};
@@ -48,7 +61,7 @@ export default class Snow {
 
         if (drift) {
             this.front = this.createCanvas('branding-snow branding-snow-front');
-            this.f = this.front.getContext('2d');
+            this.f = getContext(this.front);
 
             window.addEventListener('scroll', () => this.placeCard(), {capture: true, ...passive});
             window.addEventListener('pointerdown', e => this.press(e), {signal});
@@ -78,7 +91,7 @@ export default class Snow {
         this.observer?.disconnect();
         this.setCursor('');
 
-        this.back.remove();
+        this.back?.remove();
         this.front?.remove();
     }
 
@@ -124,7 +137,7 @@ export default class Snow {
             const canvas = document.createElement('canvas');
             canvas.width = canvas.height = 32;
 
-            const g = canvas.getContext('2d');
+            const g = getContext(canvas);
             g.fillStyle = this.look.flake;
             g.translate(16, 16);
             g.beginPath();
@@ -143,7 +156,7 @@ export default class Snow {
         const tile = document.createElement('canvas');
         tile.width = tile.height = 160;
 
-        const g = tile.getContext('2d');
+        const g = getContext(tile);
         g.fillStyle = `rgba(${this.look.dot},.36)`;
 
         for (let i = 0; i < 2600; i++) {
@@ -598,6 +611,16 @@ export default class Snow {
 
         this.frame = requestAnimationFrame(this.tick);
 
+        try {
+            this.draw(now);
+        } catch (e) {
+            console.warn('Branding: the snow stopped.', e);
+
+            this.destroy();
+        }
+    }
+
+    draw(now) {
         const elapsed = now - this.last;
 
         // About 30 frames a second are enough in the CRM.
@@ -976,6 +999,20 @@ export default class Snow {
             this.pile[i] += r * .12 * (1 - Math.abs(i - center) / 5);
         }
     }
+}
+
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @return {CanvasRenderingContext2D}
+ */
+function getContext(canvas) {
+    const context = canvas.getContext('2d');
+
+    if (!context) {
+        throw new Error('The canvas is not available.');
+    }
+
+    return context;
 }
 
 /**

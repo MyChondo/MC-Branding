@@ -1,6 +1,6 @@
 <?php
 /**
- * Router for the PHP built-in web server, used only by the screenshot test.
+ * Router for the PHP built-in web server, used only by the live tests.
  * Run from the EspoCRM root: php -S 127.0.0.1:8080 -t public path/to/router.php
  * It serves the public folder like the EspoCRM web server configuration:
  * /client/ from the EspoCRM root, /api/v1/ by the API front controller.
@@ -26,6 +26,14 @@ if (str_starts_with($path, '/client/')) {
 
     header('Content-Type: ' . ($types[pathinfo($file, PATHINFO_EXTENSION)] ?? 'application/octet-stream'));
     readfile($file);
+
+    return true;
+}
+
+if (str_starts_with($path, '/api/v1/portal-access/')) {
+    $_SERVER['SCRIPT_NAME'] = '/api/v1/portal-access/index.php';
+    chdir($espoRoot . '/public/api/v1/portal-access');
+    require $espoRoot . '/public/api/v1/portal-access/index.php';
 
     return true;
 }

@@ -33,7 +33,7 @@ To update, upload the new ZIP the same way. The settings and the pictures stay. 
 - If the dates of two holidays overlap, the upper one with a picture is used.
 - After a new icon is saved, reload the page. A browser can show the old icon for a while.
 - Snow is not shown to people who turned off animation on their device. On a slow device it stops by itself.
-- Portals keep their own look: no snow, no holiday logo.
+- Portals have no snow, holiday logo, links or background. Only the browser tab icon is shared: EspoCRM has one icon for the CRM and the portals.
 - The icon of an installed web app (PWA) comes from the PWA extension, not from Branding.
 
 ## Security

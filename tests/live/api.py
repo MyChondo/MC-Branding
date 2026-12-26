@@ -121,7 +121,6 @@ for who, access in {
 check(request('POST', API + 'McBranding/state', {})[0] in (404, 405), 'the state is read-only')
 
 data = request_json('GET', API + 'App/user', auth=REGULAR)[1]
-check(set(data['appParams']['brandingState']) == STATE, 'regular user: the state is in the user data')
 check(not [name for name in data['settings'] if name.startswith('branding')], 'regular user: no parameters in the user data')
 
 # 2. Links
@@ -192,6 +191,32 @@ check((data.get('logoId'), data.get('backgroundId')) == (logo, background), 'the
 check(save({'brandingSnow': False}) == 200 and
       request_json('GET', API + 'McBranding/state', auth=None)[1].get('snow') is False, 'the snow can be turned off')
 
+# 6. The icon: PNG, SVG, the default one
+
+
+def icon_links():
+    check(request('POST', API + 'Admin/clearCache', {})[0] == 200, 'the cache is cleared')
+
+    return [line.strip() for line in request('GET', '/', auth=None)[1].decode().splitlines()
+            if 'rel="icon"' in line or 'rel="alternate icon"' in line]
+
+
+links = icon_links()
+check(links and all(f'id={icon}"' in link for link in links), 'the page has the PNG icon', links)
+
+svg_icon = upload('brandingFavicon', SVG, 'icon.SVG', 'image/svg+xml')[1]
+check(save({'brandingFaviconId': svg_icon, 'brandingFaviconName': 'icon.SVG'}) == 200, 'an SVG icon is saved')
+links = icon_links()
+check(any(svg_icon in link and 'image/svg+xml' in link for link in links), 'the page has the SVG icon', links)
+
+# 7. A portal keeps its look
+
+portal = request_json('POST', API + 'Portal', {'name': 'Branding test', 'isActive': True})[1]['id']
+code, data = request_json('GET', f'{API}portal-access/{portal}/McBranding/state', auth=None)
+check((code, data) == (200, {'snow': False, 'logoId': None, 'backgroundId': None, 'links': []}), 'portal: no Branding', (code, data))
+code, data = request_json('GET', f'{API}portal-access/{portal}/Settings', auth=None)
+check(code == 200 and data and not [name for name in data if name.startswith('branding')], 'portal: no parameters', code)
+
 # Back to the defaults for the next tests. The pictures stay as unused files.
 check(save({
     'brandingFaviconId': None, 'brandingFaviconName': None,
@@ -199,6 +224,9 @@ check(save({
     'brandingLoginLinks': [], 'brandingSnow': True,
     'brandingHolidays': [holiday(name='Winter holidays', start='12-20', end='01-10')],
 }) == 200, 'the settings are cleared')
+
+links = icon_links()
+check(links and not any('brandingPicture' in link for link in links), 'the page has the default icon again', links)
 
 print(f'{failed} check(s) failed.' if failed else 'All checks passed.')
 sys.exit(1 if failed else 0)

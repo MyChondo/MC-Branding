@@ -14,12 +14,16 @@ export default class BrandingAdminView extends SettingsEditRecordView {
         super.setup();
 
         this.on('save', initialAttributes => {
-            // The icon is in the metadata, and the metadata are in the cache.
-            if ((this.model.get('brandingFaviconId') ?? null) !== (initialAttributes.brandingFaviconId ?? null)) {
-                Espo.Ajax.postRequest('Admin/clearCache');
+            const refresh = () => scene.refresh();
+
+            if ((this.model.get('brandingFaviconId') ?? null) === (initialAttributes.brandingFaviconId ?? null)) {
+                refresh();
+
+                return;
             }
 
-            scene.refresh();
+            // The icon is in the metadata, and the metadata are in the cache.
+            Espo.Ajax.postRequest('Admin/clearCache').then(refresh, refresh);
         });
     }
 }

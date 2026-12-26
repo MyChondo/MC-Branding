@@ -77,7 +77,7 @@ export default class HolidaysFieldView extends ItemsFieldView {
         const month = Number(row.querySelector(`[data-key="${key}Month"]`).value);
         const daySelect = row.querySelector(`[data-key="${key}Day"]`);
         const length = getMonthLength(month);
-        const day = Math.min(Number(daySelect.value), length);
+        const day = Math.min(Number(daySelect.value) || 1, length);
 
         // Another month can have fewer days.
         if (daySelect.options.length !== length) {

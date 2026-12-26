@@ -1,7 +1,7 @@
 // Browser test on a running EspoCRM with the extension installed.
 // It sets up Branding as the admin does, reads the settings back and checks the login page and the CRM.
 // Run: ESPO_URL=http://127.0.0.1:8080 ESPO_USER=admin ESPO_PASS=... node browser.mjs <screenshot-dir>
-// Snow depends on the date, so the test replaces "snow" in the server's answer. The dates have unit tests.
+// Snow depends on the date, so the test replaces it in the server's answer. The dates have unit tests.
 // Exit code 1: a check failed or the browser reported an error.
 
 import fs from 'node:fs';
@@ -29,7 +29,7 @@ const check = (ok, message, details = '') => {
 
 const browser = await chromium.launch();
 
-async function open(options = {}, snow = true) {
+async function open(options = {}, state = {}) {
     const context = await browser.newContext({viewport: {width: 1366, height: 820}, ...options});
     const page = await context.newPage();
 
@@ -50,21 +50,7 @@ async function open(options = {}, snow = true) {
     await page.route('**/api/v1/McBranding/state', async route => {
         const response = await route.fetch();
 
-        await route.fulfill({response, json: {...await response.json(), snow}});
-    });
-
-    await page.route('**/api/v1/App/user', async route => {
-        const response = await route.fetch();
-
-        if (!response.ok()) {
-            return route.fulfill({response});
-        }
-
-        const data = await response.json();
-
-        data.appParams.brandingState.snow = snow;
-
-        await route.fulfill({response, json: data});
+        await route.fulfill({response, json: {...await response.json(), snow: true, ...state}});
     });
 
     return page;
@@ -173,6 +159,8 @@ check(await admin.locator(`${holidays}[data-index="0"] img`).count() === 1, 'the
 
 // Wrong addresses stay on the page and are not sent.
 let sent = false;
+// Core does not show every message when they follow quickly.
+let hasMessage = false;
 
 const watch = request => {
     sent ||= request.url().includes('/api/v1/Settings') && request.method() !== 'GET';
@@ -184,19 +172,26 @@ admin.on('request', watch);
 for (const url of ['javascript:alert(1)', 'http://example.com', 'data:text/html,x', '//example.com', 'mailto:', 'https://']) {
     await admin.fill(`${links}[data-index="0"] [data-key="url"]`, url);
     await admin.click('[data-action="save"]');
-    await admin.waitForSelector('.popover', {timeout: 5000});
+    hasMessage ||= await admin.waitForSelector('.popover', {timeout: 1000}).then(() => true, () => false);
+    await admin.waitForTimeout(200);
     check(!sent, `the address "${url}" is refused`);
     await admin.locator(`${links}[data-index="0"] [data-key="url"]`).click();
 }
 
+check(hasMessage, 'a wrong address shows a message');
+
 admin.off('request', watch);
 
 await admin.fill(`${links}[data-index="0"] [data-key="url"]`, 'https://example.com/kb?a=1&b=2');
+await admin.uncheck(`${cell('brandingSnow')} input[type="checkbox"]`);
+
+const cleared = admin.waitForResponse(r => r.url().includes('/Admin/clearCache'));
+
 check(await save(), 'the settings are saved');
-await admin.waitForTimeout(1500);
-await shot(admin, 'settings');
+check((await cleared).ok(), 'a new icon clears the cache');
 
 check(await isLoaded(admin, '#navbar img.logo'), 'the navbar shows the holiday logo right after the save');
+await shot(admin, 'settings');
 
 // Read back after a reload.
 await admin.reload();
@@ -205,6 +200,7 @@ await admin.waitForSelector(`${links}[data-index="2"]`);
 const values = await admin.evaluate(() => ({
     links: [...document.querySelectorAll('.cell[data-name="brandingLoginLinks"] [data-key]')].map(e => e.value),
     holidays: [...document.querySelectorAll('.cell[data-name="brandingHolidays"] [data-key]')].map(e => e.value),
+    snow: document.querySelector('.cell[data-name="brandingSnow"] input').checked,
     pictures: document.querySelectorAll('.record img').length,
     icons: [...document.querySelectorAll('link[rel~="icon"]')].map(e => e.getAttribute('href')),
 }));
@@ -216,6 +212,7 @@ check(JSON.stringify(values.links) === JSON.stringify([
 ]), 'the links are read back', values.links);
 check(values.holidays.slice(0, 5).join() === 'All year,1,1,31,12', 'the holiday is read back', values.holidays);
 check(values.holidays.slice(6).join() === '20,12,10,1', 'the default holiday is kept', values.holidays);
+check(values.snow === false, 'the snow is turned off');
 check(values.pictures >= 3, 'the pictures are read back', values.pictures);
 check(
     values.icons.length === 2 && values.icons.every(href => href.includes('entryPoint=brandingPicture')),
@@ -315,12 +312,125 @@ for (const [name, options] of Object.entries({
     check(await page.evaluate(() => document.activeElement?.id) === 'field-userName', `${name}: a snowball keeps the focus`);
     check(await page.locator('#field-userName').inputValue() === 'someone', `${name}: typing works with snow`);
     await shot(page, `${name}-snowball`);
+
+    // After the snowball the page works as usual.
+    await page.locator('#field-password').click();
+    await page.keyboard.type('secret');
+    check(await page.locator('#field-password').inputValue() === 'secret', `${name}: a click on a field after a snowball`);
+
+    // A press on a field near the drift is not for the snow: the text gets selected.
+    const field = await page.locator('#field-userName').boundingBox();
+
+    await page.mouse.move(field.x + 12, field.y + field.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(field.x + field.width - 5, field.y + field.height / 2, {steps: 5});
+    await page.mouse.up();
+    check(await page.evaluate(() => {
+        const input = document.activeElement;
+
+        return input.id === 'field-userName' && input.selectionEnd - input.selectionStart > 3;
+    }), `${name}: a drag selects the text in a field`);
+
+    await page.context().route('https://example.com/**', route => route.fulfill({body: 'ok'}));
+
+    const [popup] = await Promise.all([
+        page.waitForEvent('popup'),
+        page.locator('.branding-links a').first().click(),
+    ]);
+
+    check(popup.url().startsWith('https://example.com/kb'), `${name}: a click on a link`, popup.url());
+    await popup.close();
+
+    if (options.hasTouch) {
+        await checkTouch(page, box, name);
+    }
+
+    await page.fill('#field-userName', '');
+    await login(page);
+    check(true, `${name}: the login`);
+    await page.context().close();
+}
+
+/**
+ * A finger on the drift rolls a snowball. A finger anywhere else scrolls the page as usual.
+ */
+async function checkTouch(page, box, name) {
+    const client = await page.context().newCDPSession(page);
+
+    const drag = async (x, y) => {
+        await page.evaluate(() => {
+            window.touches = [];
+            window.touchTest?.abort();
+            window.touchTest = new AbortController();
+            window.addEventListener('touchmove', e => window.touches.push(e.defaultPrevented), {signal: window.touchTest.signal});
+        });
+        await client.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]});
+
+        for (let i = 1; i <= 10; i++) {
+            await client.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x: x - i * 6, y}]});
+        }
+
+        await client.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+
+        return page.evaluate(() => window.touches);
+    };
+
+    // Not on the drift that the mouse has changed.
+    const onSnow = await drag(box.x + box.width * .3, box.y - 6);
+    const onPage = await drag(box.x + box.width * .8, box.y + box.height + 60);
+
+    check(onSnow.length > 0 && onSnow.every(it => it), `${name}: a finger on the drift does not scroll`, onSnow);
+    check(onPage.length > 0 && !onPage.some(it => it), `${name}: a finger on the page scrolls`, onPage);
+
+    await page.touchscreen.tap(box.x + 60, (await page.locator('#field-userName').boundingBox()).y + 15);
+    check(await page.evaluate(() => document.activeElement?.id) === 'field-userName', `${name}: a tap on a field`);
+}
+
+// No pictures: the normal logo and the theme background. The same with a picture that is lost.
+
+for (const [name, state] of Object.entries({
+    'no-pictures': {logoId: null, backgroundId: null},
+    'lost-pictures': {logoId: 'lost', backgroundId: null},
+})) {
+    const page = await open({}, state);
+
+    page.expectErrors = true;
+    await page.goto(`${base}/`);
+    await page.waitForSelector('#login .branding-links');
+
+    const hasNormalLogo = selector => page.waitForFunction(selector => {
+        const img = document.querySelector(selector);
+
+        return img?.complete && img.naturalWidth > 0 && !img.src.includes('brandingPicture') &&
+            getComputedStyle(img).visibility === 'visible';
+    }, selector, {timeout: 5000}).then(() => true, () => false);
+
+    check(await hasNormalLogo('#login img.logo'), `${name}: the normal logo on the login page`);
+    check(await page.evaluate(() =>
+        !document.querySelector('.branding-background') &&
+        !document.documentElement.classList.contains('branding-has-background') &&
+        getComputedStyle(document.body).backgroundImage === 'none'
+    ), `${name}: the theme background`);
+    check(await page.evaluate(() => {
+        for (let e = document.querySelector('#field-userName'); e; e = e.parentElement) {
+            const style = getComputedStyle(e);
+
+            if (style.opacity !== '1' || style.visibility !== 'visible') {
+                return false;
+            }
+        }
+
+        return true;
+    }), `${name}: the login form is visible`);
+    await shot(page, `login-${name}`);
+    await login(page);
+    check(await hasNormalLogo('#navbar img.logo'), `${name}: the normal logo in the CRM`);
     await page.context().close();
 }
 
 // 5. No snow: turned off or summer; no animation on the device; the server does not answer
 
-const summer = await open({}, false);
+const summer = await open({}, {snow: false});
 
 await summer.goto(`${base}/`);
 await summer.waitForSelector('#login .branding-links');
@@ -341,10 +451,71 @@ await offline.unroute('**/api/v1/McBranding/state');
 await offline.route('**/api/v1/McBranding/state', route => route.abort());
 await offline.goto(`${base}/`);
 await offline.waitForSelector('#login');
-await offline.unroute('**/api/v1/App/user');
 await login(offline);
 check(await offline.locator('html.branding-is-loading').count() === 0, 'the login works when the state does not load');
 await offline.context().close();
+
+// 6. Branding is broken: the login page and the CRM work without it
+
+const checkCrm = async (page, name) => {
+    await login(page);
+    await page.goto(`${base}/#Account`);
+    await page.waitForSelector('.list-container');
+    // The logo can wait for Branding, but not longer than 1.5 s.
+    check(await page.waitForFunction(() => {
+        const logo = document.querySelector('#navbar img.logo');
+
+        return logo?.complete && getComputedStyle(logo).visibility === 'visible';
+    }, null, {timeout: 3000}).then(() => true, () => false), `${name}: the CRM opens`);
+};
+
+const blocked = await open();
+
+blocked.expectErrors = true;
+await blocked.route('**/lib/module-mc-branding.js*', route => route.abort());
+await blocked.goto(`${base}/`);
+await blocked.waitForSelector('#login');
+await blocked.waitForTimeout(1700);
+check(await blocked.locator('#login img.logo').evaluate(e => getComputedStyle(e).visibility === 'visible'),
+    'no script: the system logo');
+await checkCrm(blocked, 'no script');
+await blocked.context().close();
+
+for (const [name, isBroken] of Object.entries({
+    'no canvas': () => true,
+    'one canvas': canvas => canvas.classList.contains('branding-snow-front'),
+})) {
+    const page = await open();
+
+    await page.addInitScript(`{
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        const isBroken = ${isBroken};
+
+        HTMLCanvasElement.prototype.getContext = function (...args) {
+            return isBroken(this) ? null : getContext.apply(this, args);
+        };
+    }`);
+    await page.goto(`${base}/`);
+    await page.waitForSelector('#login .branding-links');
+    check(await isLoaded(page, '#login img.logo') && await canvases(page) === 0, `${name}: the login page without snow`);
+    await checkCrm(page, name);
+    await page.context().close();
+}
+
+const slow = await open();
+
+await slow.clock.install();
+await slow.unroute('**/api/v1/McBranding/state');
+await slow.route('**/api/v1/McBranding/state', () => {});
+await slow.goto(`${base}/`);
+await slow.waitForSelector('#login');
+await slow.clock.runFor(20000);
+check(
+    await slow.locator('#login img.logo').evaluate(e => getComputedStyle(e).visibility === 'visible') &&
+    await slow.locator('#notification').count() === 0,
+    'no answer from the server: the system logo and no message'
+);
+await slow.context().close();
 
 await browser.close();
 

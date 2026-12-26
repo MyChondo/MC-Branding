@@ -29,6 +29,9 @@ class Scene {
     /** @type {Snow|null} */
     snow = null
 
+    /** The browser cannot draw the snow. */
+    isSnowBroken = false
+
     constructor() {
         this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         this.reducedMotion.addEventListener('change', () => this.updateSnow());
@@ -38,29 +41,24 @@ class Scene {
     }
 
     /**
-     * Called for each new login panel.
+     * Called for each new login panel and navbar.
      *
-     * @return {Promise<void>} Always resolved.
+     * @param {'login'|'crm'} mode
+     * @return {Promise<void>}
      */
-    startLogin() {
-        if (this.mode === 'login' && this.state) {
-            this.updateLoginPanel();
-
-            return Promise.resolve();
+    async start(mode) {
+        if (this.mode !== mode) {
+            this.mode = mode;
+            this.stopSnow();
         }
 
-        this.setMode('login');
-        this.setState(null);
+        if (this.state) {
+            this.update();
 
-        return this.refresh();
-    }
+            return;
+        }
 
-    /**
-     * @param {BrandingState|null} state
-     */
-    startCrm(state) {
-        this.setMode('crm');
-        this.setState(state);
+        await this.refresh();
     }
 
     /**
@@ -68,55 +66,30 @@ class Scene {
      *
      * @return {Promise<void>}
      */
-    refresh() {
-        return new Promise(resolve => {
-            Espo.Ajax.getRequest('McBranding/state', null, {timeout: REQUEST_TIMEOUT})
-                .then(state => this.setState(state))
-                .catch(xhr => {
-                    // No error message for the user.
-                    if (xhr && typeof xhr === 'object') {
-                        xhr.errorIsHandled = true;
-                    }
+    async refresh() {
+        try {
+            this.state = await loadState();
+        } catch (e) {
+            console.warn('Branding: could not load the state.', e?.status ?? e);
 
-                    console.warn('Branding: could not load the state.', xhr?.status ?? xhr);
-                })
-                .then(() => resolve());
-        });
-    }
-
-    /**
-     * @private
-     */
-    setMode(mode) {
-        if (this.mode === mode) {
             return;
         }
 
-        this.mode = mode;
-        this.stopSnow();
+        this.update();
     }
 
     /**
      * @private
      */
-    setState(state) {
-        this.state = state;
-
+    update() {
         this.updateBackground();
-        this.updateSnow();
         this.updateLogos();
 
         if (this.mode === 'login') {
-            this.updateLoginPanel();
+            this.updateLinks();
         }
-    }
 
-    /**
-     * @private
-     */
-    updateLoginPanel() {
-        this.updateLogos();
-        this.updateLinks();
+        this.updateSnow();
         this.snow?.placeCard();
     }
 
@@ -224,7 +197,7 @@ class Scene {
      * @private
      */
     updateSnow() {
-        const isOn = !!this.mode && !!this.state?.snow && !this.reducedMotion.matches;
+        const isOn = !!this.mode && !!this.state?.snow && !this.reducedMotion.matches && !this.isSnowBroken;
         const picture = !!this.background;
 
         if (this.snow && (!isOn || this.snow.picture !== picture)) {
@@ -232,10 +205,16 @@ class Scene {
         }
 
         if (isOn && !this.snow) {
-            this.snow = new Snow({drift: this.mode === 'login', picture});
+            try {
+                this.snow = new Snow({drift: this.mode === 'login', picture});
+            } catch (e) {
+                console.warn('Branding: no snow.', e);
+
+                this.isSnowBroken = true;
+            }
         }
 
-        document.documentElement.classList.toggle('branding-has-snow', isOn && this.mode === 'login');
+        document.documentElement.classList.toggle('branding-has-snow', !!this.snow && this.mode === 'login');
     }
 
     /**
@@ -245,6 +224,36 @@ class Scene {
         this.snow?.destroy();
         this.snow = null;
     }
+}
+
+/**
+ * Core shows a message to the user on a timeout and when there is no network. Branding must be silent.
+ *
+ * @return {Promise<BrandingState>}
+ */
+function loadState() {
+    return new Promise((resolve, reject) => {
+        if (!navigator.onLine) {
+            reject('offline');
+
+            return;
+        }
+
+        const request = Espo.Ajax.getRequest('McBranding/state', null, {timeout: 0});
+
+        const timer = setTimeout(() => {
+            request.xhr?.abort();
+            reject('timeout');
+        }, REQUEST_TIMEOUT);
+
+        request.then(resolve, xhr => {
+            if (xhr && typeof xhr === 'object') {
+                xhr.errorIsHandled = true;
+            }
+
+            reject(xhr);
+        }).finally(() => clearTimeout(timer));
+    });
 }
 
 /**

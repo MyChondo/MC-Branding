@@ -104,9 +104,10 @@ class Settings
     {
         $map = [];
 
-        foreach ($this->getHolidays() as $holiday) {
-            if ($holiday['logoId'] !== null) {
-                $map[$holiday['logoId']] = self::FIELD_HOLIDAY_LOGO;
+        // Holidays with wrong dates too: the cleanup must not remove their pictures.
+        foreach ($this->getItems(self::FIELD_HOLIDAYS) as $item) {
+            if ($id = self::toId($item->logoId ?? null)) {
+                $map[$id] = self::FIELD_HOLIDAY_LOGO;
             }
         }
 

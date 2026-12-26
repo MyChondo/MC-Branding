@@ -6,7 +6,7 @@ These instructions are for all AI agents. Do not add a `CLAUDE.md`: Claude Code 
 ## Layout
 
 - `src/files/custom/Espo/Modules/McBranding`: backend (PHP, metadata, translations).
-- `src/files/client/custom/modules/mc-branding`: frontend. `src/` is bundled into `lib/` by the build. `js/login.js` is a plain script, because the login page has no metadata and no setup handlers before login.
+- `src/files/client/custom/modules/mc-branding`: frontend. `src/` is bundled into `lib/` by the build. `js/start.js` is a plain script: the login page has no metadata and no setup handlers before login, and the CRM must open even if Branding does not load.
 - `src/scripts`: install and uninstall scripts.
 - `extension.json`: name, version and supported EspoCRM versions.
 - `tests/unit`: unit tests. `tests/live`: the CI install test (API, browser, upgrade, uninstall) on a clean EspoCRM.
@@ -27,6 +27,7 @@ These instructions are for all AI agents. Do not add a `CLAUDE.md`: Claude Code 
 - Validate on the server. The address rules are in two places: `Classes/LinkUrl.php` and `src/helpers/link-url.js`.
 - Never change `companyLogoId` and never hide the EspoCRM copyright line on the login page.
 - The core clears `body` when it renders: the snow and the background are added to the `html` element.
+- Branding is a decoration: an error in it must never stop the login page or the CRM. Do not add it to core views (navbar items, setup handlers).
 - The snow must not take clicks, the keyboard or the focus.
 - After uninstall, leave no parameters, pictures or files.
 - Update the English, Ukrainian and Polish texts together.
