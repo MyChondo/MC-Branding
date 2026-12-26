@@ -1,6 +1,6 @@
 {
   "name": "mc-branding",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Branding for EspoCRM: custom favicon, login page links and background, seasonal snow and holiday logos.",
   "scripts": {
     "sa": "vendor/bin/phpstan",
