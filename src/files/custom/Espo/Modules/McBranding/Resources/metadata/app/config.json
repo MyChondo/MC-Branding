@@ -1,0 +1,13 @@
+{
+    "params": {
+        "brandingFaviconId": {"level": "admin"},
+        "brandingFaviconName": {"level": "admin"},
+        "brandingLoginBackgroundId": {"level": "admin"},
+        "brandingLoginBackgroundName": {"level": "admin"},
+        "brandingLoginLinks": {"level": "admin"},
+        "brandingSnow": {"level": "admin"},
+        "brandingHolidays": {"level": "admin"},
+        "brandingHolidayLogoId": {"level": "system"},
+        "brandingHolidayLogoName": {"level": "system"}
+    }
+}

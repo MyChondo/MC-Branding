@@ -1,0 +1,8 @@
+[
+    {
+        "route": "/McBranding/state",
+        "method": "get",
+        "noAuth": true,
+        "actionClassName": "Espo\\Modules\\McBranding\\Api\\GetState"
+    }
+]

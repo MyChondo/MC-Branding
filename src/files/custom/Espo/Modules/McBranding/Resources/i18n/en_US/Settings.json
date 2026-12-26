@@ -1,0 +1,33 @@
+{
+    "fields": {
+        "brandingFavicon": "Browser Tab Icon",
+        "brandingLoginBackground": "Login Page Background",
+        "brandingSnow": "Snow in Winter",
+        "brandingLoginLinks": "Links on the Login Page",
+        "brandingHolidays": "Holiday Logos",
+        "brandingHolidayLogo": "Logo"
+    },
+    "labels": {
+        "brandingLinkText": "Text",
+        "brandingLinkUrl": "Address",
+        "brandingAddLink": "Add Link",
+        "brandingHolidayName": "Name",
+        "brandingHolidayStart": "Start",
+        "brandingHolidayEnd": "End",
+        "brandingAddHoliday": "Add Holiday",
+        "brandingMoveUp": "Move Up",
+        "brandingMoveDown": "Move Down"
+    },
+    "messages": {
+        "brandingTextRequired": "Enter a text.",
+        "brandingUrlInvalid": "The address must start with https:// or mailto:",
+        "brandingNameRequired": "Enter a name."
+    },
+    "tooltips": {
+        "brandingFavicon": "A square PNG or SVG. After you save, reload the page to see the new icon.",
+        "brandingLoginBackground": "The picture fills the whole login page. Without a picture, the theme background is shown.",
+        "brandingSnow": "The snow starts by itself on December 1 and stops at the end of February. It falls behind the content of the page. It is not shown to people who turned off animation on their device.",
+        "brandingLoginLinks": "The items are under the login form. The address must start with https:// or mailto:. Without an address, the item is plain text.",
+        "brandingHolidays": "The logo replaces the system logo from the start date to the end date, every year. Without a picture, the logo does not change. If the dates of two holidays overlap, the upper one is used."
+    }
+}

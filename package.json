@@ -1,29 +1,33 @@
 {
-  "name": "espocrm-ext-{@nameHyphen}",
-  "version": "0.0.1",
-  "description": "",
+  "name": "mc-branding",
+  "version": "1.0.0",
+  "description": "Branding for EspoCRM: custom favicon, login page links and background, seasonal snow and holiday logos.",
   "scripts": {
     "sa": "vendor/bin/phpstan",
     "unit-tests": "vendor/bin/phpunit",
-    "integration-tests": "node build --copy && node build --composer-install && cd site && php vendor/bin/phpunit tests/integration/Espo/Modules/{@name}",
+    "integration-tests": "node build --copy && node build --composer-install && cd site && php vendor/bin/phpunit tests/integration/Espo/Modules/McBranding",
     "copy": "node build --copy",
     "composer-install": "node build --composer-install",
     "sync": "node build --copy && node build --composer-install",
     "extension": "node build --extension",
     "clear-cache": "php site/clear_cache.php",
     "rebuild": "node build --rebuild",
-    "require": "node build --require",
     "all": "node build --all",
-    "prepare-test": "node build --prepare-test"
+    "prepare-test": "node build --prepare-test",
+    "i18n-check": "python3 .github/scripts/i18n_check.py ."
   },
   "type": "module",
-  "author": "{@author}",
+  "author": "bshumylo",
+  "license": "AGPL-3.0-or-later",
   "dependencies": {
     "espo-extension-tools": "github:espocrm/extension-tools#0.6.0",
-    "fs-extra": "^9.0.0"
+    "fs-extra": "^11.4.1"
   },
   "engines": {
     "npm": ">=8",
-    "node": ">=18"
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "devDependencies": {
+    "adm-zip": "^0.6.1"
   }
 }

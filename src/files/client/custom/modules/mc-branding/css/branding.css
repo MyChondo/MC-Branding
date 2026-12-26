@@ -1,0 +1,115 @@
+/* Behind the page */
+
+.branding-background,
+.branding-snow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.branding-background {
+    right: 0;
+    bottom: 0;
+    z-index: -2;
+    background: center / cover no-repeat;
+}
+
+.branding-snow {
+    z-index: -1;
+}
+
+/* The drift on the login panel. Under dialogs and messages. */
+.branding-snow-front {
+    z-index: 2;
+}
+
+@media print {
+    .branding-background,
+    .branding-snow {
+        display: none;
+    }
+}
+
+/* Login page */
+
+.branding-is-loading #login .logo-container img.logo,
+.branding-is-loading #navbar .navbar-logo-container img.logo {
+    visibility: hidden;
+}
+
+.branding-links {
+    display: grid;
+    gap: 6px;
+    margin: 18px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--default-border-color);
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+
+/* The footer stays readable on snow and on a picture. */
+html.branding-has-background > body > footer,
+html.branding-has-snow > body > footer {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 2px 10px;
+    border-radius: var(--border-radius);
+    background-color: var(--body-bg);
+}
+
+/* Administration > Branding */
+
+.branding-items:not(:empty) {
+    margin-bottom: 12px;
+}
+
+.branding-item {
+    display: grid;
+    gap: 10px;
+    align-items: start;
+    padding: 0 0 12px;
+}
+
+.branding-item + .branding-item {
+    padding-top: 12px;
+    border-top: 1px solid var(--default-border-color);
+}
+
+.branding-item-cell {
+    min-width: 0;
+}
+
+.branding-item-cell > label {
+    display: block;
+}
+
+.branding-item-date {
+    display: grid;
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 6px;
+}
+
+.branding-item-date > select {
+    height: var(--input-height-base);
+}
+
+.branding-item-buttons {
+    justify-self: end;
+    white-space: nowrap;
+}
+
+@media (min-width: 992px) {
+    .branding-items-links .branding-item {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+    }
+
+    .branding-items-holidays .branding-item {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) auto;
+    }
+
+    /* On the line of the inputs, under the labels. */
+    .branding-item-buttons {
+        margin-top: 24px;
+    }
+}

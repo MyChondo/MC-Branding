@@ -1,0 +1,11 @@
+{
+    "scriptList": [
+        "__APPEND__",
+        "client/custom/modules/mc-branding/lib/init.js",
+        "client/custom/modules/mc-branding/js/start.js"
+    ],
+    "cssList": [
+        "__APPEND__",
+        "client/custom/modules/mc-branding/css/branding.css"
+    ]
+}

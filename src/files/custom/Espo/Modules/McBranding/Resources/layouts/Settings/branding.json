@@ -1,0 +1,18 @@
+[
+    {
+        "rows": [
+            [{"name": "brandingFavicon"}, {"name": "brandingLoginBackground"}],
+            [{"name": "brandingSnow"}, false]
+        ]
+    },
+    {
+        "rows": [
+            [{"name": "brandingLoginLinks", "fullWidth": true}]
+        ]
+    },
+    {
+        "rows": [
+            [{"name": "brandingHolidays", "fullWidth": true}]
+        ]
+    }
+]

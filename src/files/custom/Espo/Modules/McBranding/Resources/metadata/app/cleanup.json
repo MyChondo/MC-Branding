@@ -1,0 +1,5 @@
+{
+    "brandingUnusedPictures": {
+        "className": "Espo\\Modules\\McBranding\\Classes\\Cleanup\\UnusedPictures"
+    }
+}

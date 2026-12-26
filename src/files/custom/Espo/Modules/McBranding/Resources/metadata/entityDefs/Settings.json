@@ -1,0 +1,45 @@
+{
+    "fields": {
+        "brandingFavicon": {
+            "type": "image",
+            "accept": [".png", ".svg"],
+            "maxFileSize": 1,
+            "tooltip": true,
+            "validatorClassNameList": [
+                "Espo\\Modules\\McBranding\\Classes\\Validators\\Picture"
+            ]
+        },
+        "brandingLoginBackground": {
+            "type": "image",
+            "maxFileSize": 10,
+            "tooltip": true,
+            "validatorClassNameList": [
+                "Espo\\Modules\\McBranding\\Classes\\Validators\\Picture"
+            ]
+        },
+        "brandingLoginLinks": {
+            "type": "jsonArray",
+            "view": "mc-branding:views/settings/fields/login-links",
+            "tooltip": true,
+            "validatorClassNameList": [
+                "Espo\\Modules\\McBranding\\Classes\\Validators\\Links"
+            ]
+        },
+        "brandingSnow": {
+            "type": "bool",
+            "tooltip": true
+        },
+        "brandingHolidays": {
+            "type": "jsonArray",
+            "view": "mc-branding:views/settings/fields/holidays",
+            "tooltip": true,
+            "validatorClassNameList": [
+                "Espo\\Modules\\McBranding\\Classes\\Validators\\Holidays"
+            ]
+        },
+        "brandingHolidayLogo": {
+            "type": "image",
+            "maxFileSize": 2
+        }
+    }
+}

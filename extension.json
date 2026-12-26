@@ -1,14 +1,17 @@
 {
-    "module": "{@name}",
-    "name": "{@nameLabel}",
-    "description": "{@description}",
-    "author": "{@author}",
-    "bundled": {@bundled},
+    "module": "McBranding",
+    "packageName": "McBranding",
+    "name": "Branding",
+    "description": "Branding for EspoCRM: custom favicon, login page links and background, seasonal snow and holiday logos.",
+    "author": "bshumylo",
+    "checkVersionUrl": "https://bshumylo.github.io/MC-Branding/",
+    "bundled": true,
     "acceptableVersions": [
-        ">=9.3.0"
+        ">=10.1.10"
     ],
     "php": [
         ">=8.3"
     ],
-    "scripts": []
+    "scripts": [],
+    "version": "1.0.0"
 }
