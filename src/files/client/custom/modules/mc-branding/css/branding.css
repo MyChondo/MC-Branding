@@ -48,14 +48,16 @@
     overflow-wrap: anywhere;
 }
 
-/* The footer stays readable on snow and on a picture. */
-html.branding-has-background > body > footer,
-html.branding-has-snow > body > footer {
-    width: fit-content;
-    margin-inline: auto;
-    padding: 2px 10px;
-    border-radius: var(--border-radius);
-    background-color: var(--body-bg);
+/* The login panel in the middle of the page, with room above it for the snow. The panel grows the page on a
+   low screen, so it is never cut off. A browser without :has() keeps the core place. */
+body > .content:has(#login) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+body > .content:has(#login) #login {
+    margin-top: 0;
 }
 
 /* Administration > Branding */
