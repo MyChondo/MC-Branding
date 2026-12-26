@@ -1,0 +1,9 @@
+{
+    "items": {
+        "branding": {
+            "view": "mc-branding:views/navbar/branding",
+            "class": "hidden",
+            "order": 100
+        }
+    }
+}

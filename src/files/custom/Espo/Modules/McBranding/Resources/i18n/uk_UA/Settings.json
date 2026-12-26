@@ -1,0 +1,33 @@
+{
+    "fields": {
+        "brandingFavicon": "Значок вкладки браузера",
+        "brandingLoginBackground": "Фон сторінки входу",
+        "brandingSnow": "Сніг узимку",
+        "brandingLoginLinks": "Посилання на сторінці входу",
+        "brandingHolidays": "Святкові логотипи",
+        "brandingHolidayLogo": "Логотип"
+    },
+    "labels": {
+        "brandingLinkText": "Текст",
+        "brandingLinkUrl": "Адреса",
+        "brandingAddLink": "Додати посилання",
+        "brandingHolidayName": "Назва",
+        "brandingHolidayStart": "Початок",
+        "brandingHolidayEnd": "Кінець",
+        "brandingAddHoliday": "Додати свято",
+        "brandingMoveUp": "Перемістити вище",
+        "brandingMoveDown": "Перемістити нижче"
+    },
+    "messages": {
+        "brandingTextRequired": "Введіть текст.",
+        "brandingUrlInvalid": "Адреса має починатися з https:// або mailto:",
+        "brandingNameRequired": "Введіть назву."
+    },
+    "tooltips": {
+        "brandingFavicon": "Квадратний PNG або SVG. Щоб побачити новий значок, після збереження оновіть сторінку.",
+        "brandingLoginBackground": "Зображення заповнює всю сторінку входу. Без зображення видно фон теми.",
+        "brandingSnow": "Сніг сам починається 1 грудня і закінчується наприкінці лютого. Він падає позаду вмісту сторінки. Його не бачать ті, хто вимкнув анімацію на своєму пристрої.",
+        "brandingLoginLinks": "Пункти видно під формою входу. Адреса має починатися з https:// або mailto:. Пункт без адреси – звичайний текст.",
+        "brandingHolidays": "Логотип замінює системний від дати початку до дати кінця, щороку. Без зображення логотип не змінюється. Якщо дати двох свят перетинаються, діє верхнє."
+    }
+}

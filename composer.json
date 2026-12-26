@@ -1,12 +1,12 @@
 {
-    "name": "espocrm/ext-{@nameHyphen}",
+    "name": "espocrm/ext-mc-branding",
     "require": {
         "php": ">=8.3"
     },
     "autoload-dev": {
         "psr-4": {
-            "Espo\\Modules\\{@name}\\": "src/files/custom/Espo/Modules/{@name}",
-            "tests\\unit\\Espo\\Modules\\{@name}\\": "tests/unit/Espo/Modules/{@name}"
+            "Espo\\Modules\\McBranding\\": "src/files/custom/Espo/Modules/McBranding",
+            "tests\\unit\\Espo\\Modules\\McBranding\\": "tests/unit/Espo/Modules/McBranding"
         }
     },
     "require-dev": {

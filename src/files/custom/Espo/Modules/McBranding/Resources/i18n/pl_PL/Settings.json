@@ -1,0 +1,33 @@
+{
+    "fields": {
+        "brandingFavicon": "Ikona karty przeglądarki",
+        "brandingLoginBackground": "Tło strony logowania",
+        "brandingSnow": "Śnieg zimą",
+        "brandingLoginLinks": "Linki na stronie logowania",
+        "brandingHolidays": "Logo świąteczne",
+        "brandingHolidayLogo": "Logo"
+    },
+    "labels": {
+        "brandingLinkText": "Tekst",
+        "brandingLinkUrl": "Adres",
+        "brandingAddLink": "Dodaj link",
+        "brandingHolidayName": "Nazwa",
+        "brandingHolidayStart": "Początek",
+        "brandingHolidayEnd": "Koniec",
+        "brandingAddHoliday": "Dodaj święto",
+        "brandingMoveUp": "Przenieś wyżej",
+        "brandingMoveDown": "Przenieś niżej"
+    },
+    "messages": {
+        "brandingTextRequired": "Wpisz tekst.",
+        "brandingUrlInvalid": "Adres musi zaczynać się od https:// lub mailto:",
+        "brandingNameRequired": "Wpisz nazwę."
+    },
+    "tooltips": {
+        "brandingFavicon": "Kwadratowy PNG lub SVG. Po zapisaniu odśwież stronę, aby zobaczyć nową ikonę.",
+        "brandingLoginBackground": "Obraz wypełnia całą stronę logowania. Bez obrazu widać tło motywu.",
+        "brandingSnow": "Śnieg zaczyna padać sam 1 grudnia i kończy się z końcem lutego. Pada za treścią strony. Nie widzą go osoby, które wyłączyły animacje na swoim urządzeniu.",
+        "brandingLoginLinks": "Pozycje są pod formularzem logowania. Adres musi zaczynać się od https:// lub mailto:. Pozycja bez adresu to zwykły tekst.",
+        "brandingHolidays": "Logo zastępuje logo systemowe od daty początku do daty końca, co roku. Bez obrazu logo się nie zmienia. Jeśli daty dwóch świąt się pokrywają, obowiązuje wyższe na liście."
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "branding": {
+        "label": "Branding",
+        "itemList": [
+            {
+                "url": "#Admin/branding",
+                "label": "Branding",
+                "iconClass": "fas fa-snowflake",
+                "description": "branding",
+                "recordView": "mc-branding:views/admin/branding"
+            }
+        ],
+        "order": 102
+    }
+}

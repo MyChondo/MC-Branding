@@ -1,0 +1,13 @@
+# Changelog
+
+## Unreleased
+
+## 1.0.0
+
+### Added
+- Browser tab icon: PNG or SVG.
+- Links and texts on the login page (`https` and `mailto` only).
+- Background of the login page.
+- Snow from 1 December to the end of February, with one checkbox.
+- Holiday logos instead of the system logo, every year on the same dates.
+- English, Ukrainian and Polish.
