@@ -44,7 +44,7 @@ To update, upload the new ZIP the same way. The settings and the pictures stay. 
 - The login page is public, so what it shows is public too: the links, the background, the current holiday logo and "is it snowing". The list of holidays is not public.
 - Without login, the server gives only the pictures that are set in Branding now. No other file can be opened this way.
 - No external fonts, scripts or requests in the browser.
-- The version check is made by the EspoCRM server (core code): one request a day to bshumylo.github.io. To turn it off, clear the option in **Administration → Notifications** (for all extensions).
+- The version check is made by the EspoCRM server (core code): one request a day to mychondo.github.io. To turn it off, clear the option in **Administration → Notifications** (for all extensions).
 
 ## For developers
 
