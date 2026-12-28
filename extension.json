@@ -4,7 +4,7 @@
     "name": "Branding",
     "description": "Branding for EspoCRM: custom favicon, login page links and background, seasonal snow and holiday logos.",
     "author": "bshumylo",
-    "checkVersionUrl": "https://bshumylo.github.io/MC-Branding/",
+    "checkVersionUrl": "https://mychondo.github.io/MC-Branding/",
     "bundled": true,
     "acceptableVersions": [
         ">=10.1.10"
@@ -13,5 +13,5 @@
         ">=8.3"
     ],
     "scripts": [],
-    "version": "1.0.1"
+    "version": "1.0.2"
 }
